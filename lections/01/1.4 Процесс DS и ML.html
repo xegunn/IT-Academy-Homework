@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Процесс разработки Data Science и ML-проектов</title>
+<!--
+  Стрелки или пробел — листать. Клик по левому или правому краю — то же.
+  O — сетка всех слайдов. F — на весь экран. T — таймер, Shift+T — сброс.
+  Номер в адресе: файл.html#29
+-->
+<style>
+  :root {
+    --paper: #f3efe6;
+    --ink: #1c1915;
+    --muted: #5c564c;
+    --line: #ddd4c6;
+    --card: #fffdf8;
+    --accent: #0e4c5c;
+    --soft: #e4f0f2;
+    --good: #1c6b42;
+    --good-soft: #e6f4ec;
+    --bad: #9d3b24;
+    --bad-soft: #f8ebe6;
+    --gold: #8a5a12;
+    --gold-soft: #f8f1e2;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #141210; color: var(--ink); }
+  button, input { font: inherit; }
+  #deck {
+    position: absolute; left: 0; top: 0;
+    width: 1600px; height: 900px;
+    transform-origin: 0 0;
+    background: var(--paper);
+  }
+  .slide {
+    display: none; position: absolute; inset: 0;
+    padding: 48px 68px 58px 76px;
+    overflow: hidden;
+    flex-direction: column;
+  }
+  .slide.on { display: flex; }
+  .slide::before {
+    content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 8px;
+    background: var(--accent);
+  }
+  .slide.dark { background: #1c1915; color: #f3efe6; }
+  .slide.dark::before { background: #8fd0db; }
+  .slide.dark .kicker { color: #8fd0db; }
+  .slide.dark .lead, .slide.dark .aside, .slide.dark li { color: #f3efe6; }
+  .slide.dark ol.big li span, .slide.dark ul.big li span { color: #8fd0db; }
+  .slide.dark .muted { color: #c9c0b3; }
+  .kicker {
+    margin: 0 0 12px;
+    font: 600 15px/1.2 "Segoe UI", sans-serif;
+    letter-spacing: .11em; text-transform: uppercase;
+    color: var(--accent);
+  }
+  .pill {
+    display: inline-block; margin-right: 10px; padding: 3px 9px;
+    border: 1px solid currentColor; border-radius: 999px;
+    letter-spacing: .08em;
+  }
+  h1 {
+    margin: 0 0 18px;
+    font: 500 46px/1.12 Georgia, "Times New Roman", serif;
+    letter-spacing: -0.02em;
+  }
+  .slide.tight h1 { font-size: 40px; margin-bottom: 12px; }
+  .lead {
+    margin: 0 0 20px;
+    font: 28px/1.35 Georgia, "Times New Roman", serif;
+    max-width: 1420px;
+  }
+  .def {
+    margin: 0 0 22px; padding: 16px 20px;
+    background: var(--soft); border-radius: 14px;
+    font: 30px/1.32 Georgia, "Times New Roman", serif;
+  }
+  .aside {
+    margin-top: auto; padding-top: 14px;
+    font: 22px/1.35 Georgia, "Times New Roman", serif;
+    color: #2e2a25;
+  }
+  .muted { color: var(--muted); }
+  .grid { display: grid; gap: 14px; }
+  .g2 { grid-template-columns: 1fr 1fr; }
+  .g3 { grid-template-columns: 1fr 1fr 1fr; }
+  .g4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+  .g5 { grid-template-columns: repeat(5, 1fr); }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 16px 18px 18px;
+  }
+  .card h2 {
+    margin: 0 0 8px;
+    font: 600 24px/1.2 "Segoe UI", sans-serif;
+  }
+  .card p, .card li { margin: 0; font: 20px/1.35 "Segoe UI", sans-serif; color: #2e2a25; }
+  .card ol, .card ul { margin: 0; padding-left: 22px; }
+  .card li + li { margin-top: 6px; }
+  .card .n {
+    display: block; margin-bottom: 6px;
+    font: 500 28px/1 Georgia, serif; color: var(--accent);
+  }
+  .card.bad { background: var(--bad-soft); border-color: #efd2cb; }
+  .card.good { background: var(--good-soft); border-color: #cfe6d8; }
+  .card.warn { background: var(--gold-soft); border-color: #eadcba; }
+  .card.bad h2 { color: var(--bad); }
+  .card.good h2 { color: var(--good); }
+  .sink {
+    margin-top: 14px; padding: 14px 18px; border-radius: 12px;
+    background: var(--accent); color: white; text-align: center;
+    font: 24px/1.3 Georgia, serif;
+  }
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .step {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 14px 14px 16px; min-height: 168px;
+    border-top: 5px solid var(--accent);
+  }
+  .step em {
+    font: 500 28px/1 Georgia, serif; color: var(--accent); font-style: normal;
+  }
+  .step strong { display: block; margin: 6px 0 6px; font: 600 22px/1.2 "Segoe UI", sans-serif; }
+  .step span { display: block; font: 18px/1.3 "Segoe UI", sans-serif; color: #3a342c; }
+  .back .step { border-top-color: #8a5a12; }
+  .back .step em { color: #8a5a12; }
+  .facts { display: flex; gap: 12px; list-style: none; padding: 0; margin: 0 0 16px; }
+  .facts li { flex: 1; background: var(--soft); border-radius: 12px; padding: 10px 12px 12px; }
+  .facts b { display: block; font: 30px/1.05 Georgia, serif; color: var(--accent); }
+  .facts span { display: block; margin-top: 4px; font: 16px/1.25 "Segoe UI", sans-serif; color: #3a342c; }
+  table.mx { width: 100%; border-collapse: separate; border-spacing: 8px; margin-top: 4px; }
+  table.mx th, table.mx td {
+    background: var(--card); border-radius: 12px; padding: 14px 16px;
+    font: 20px/1.3 "Segoe UI", sans-serif; text-align: left; vertical-align: top;
+  }
+  table.mx th { background: transparent; font: 600 16px/1.2 "Segoe UI", sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding-bottom: 0; }
+  table.mx tbody th { background: var(--card); min-width: 210px; font: 600 20px/1.25 "Segoe UI", sans-serif; letter-spacing: 0; text-transform: none; color: var(--ink); }
+  table.mx td b { display: block; margin-bottom: 4px; font: 600 24px/1.2 "Segoe UI", sans-serif; }
+  td.hit { background: var(--good-soft); }
+  td.miss { background: var(--bad-soft); }
+  .map { display: grid; grid-template-columns: 1.15fr 72px 1.25fr 72px .9fr; gap: 8px; align-items: center; flex: 1; }
+  .stack { display: grid; gap: 10px; }
+  .arrow { text-align: center; font: 42px/1 Georgia, serif; color: var(--accent); }
+  .later { opacity: .72; }
+  ol.big, ul.big { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+  ol.big.two, ul.big.two { grid-template-columns: 1fr 1fr; gap: 12px 28px; }
+  ol.big li, ul.big li {
+    display: grid; grid-template-columns: 42px 1fr; gap: 10px; align-items: start;
+    font: 24px/1.3 "Segoe UI", sans-serif;
+  }
+  ol.big li span, ul.big li span {
+    font: 500 26px/1 Georgia, serif; color: var(--accent);
+  }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; flex: 1; }
+  #chrome { position: fixed; z-index: 5; pointer-events: none; }
+  #barwrap { position: fixed; left: 0; right: 0; bottom: 0; height: 5px; background: #2a2622; z-index: 5; }
+  #bar { height: 100%; width: 0; background: #8fd0db; }
+  #mid {
+    position: absolute; left: 50%; top: 0; width: 2px; height: 100%; background: #f3efe6;
+  }
+  #num, #hint, #timer {
+    position: fixed; z-index: 6;
+    font: 16px/1 "Segoe UI", sans-serif; color: #5c564c;
+  }
+  #num { right: 22px; bottom: 14px; }
+  #hint { left: 22px; bottom: 14px; }
+  #timer { right: 22px; top: 16px; font-size: 22px; color: #8fd0db; }
+  body.darkslide #num, body.darkslide #hint { color: #d9d0c3; }
+  #overview {
+    display: none; position: fixed; inset: 0; z-index: 20; overflow: auto;
+    background: #141210; padding: 22px; grid-template-columns: repeat(4, 1fr);
+    gap: 8px; align-content: start;
+  }
+  #overview.open { display: grid; }
+  #overview button {
+    text-align: left; cursor: pointer; color: #f3efe6;
+    background: #24211c; border: 1px solid #3c362e; border-radius: 10px;
+    padding: 8px 10px;
+  }
+  #overview button.here { border-color: #8fd0db; }
+  #overview small { display: block; color: #8fd0db; font-size: 12px; }
+  #overview b { display: block; font-weight: 600; font-size: 15px; margin-top: 2px; }
+  #overview em { display: block; margin-top: 3px; color: #b7aea1; font-style: normal; font-size: 12px; }
+  @media print {
+    #chrome, #barwrap, #overview, #hint, #num, #timer { display: none !important; }
+    #deck { transform: none !important; position: static !important; width: auto; height: auto; background: white; }
+    .slide { display: flex !important; position: relative; width: 1600px; height: 900px; page-break-after: always; }
+  }
+  @page { size: 1600px 900px; margin: 0; }
+</style>
+</head>
+<body>
+<div id="deck">
+
+<section class="slide dark on">
+  <p class="kicker">Вводный блок</p>
+  <h1>Современный процесс разработки<br>Data Science и ML-проектов</h1>
+  <p class="lead">Постановка задачи, требования, подготовка данных, эксперименты, оценка и переход к внедрению.</p>
+  <p class="aside">Общее понимание. Всё, что уже пройдено, стоит на своих местах. Устройство шагов — дальше по курсу.</p>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Тезис</span></p>
+  <h1>Словарь уже есть. Здесь — порядок</h1>
+  <div class="grid g3" style="flex:1">
+    <article class="card"><span class="n">1</span><h2>Куски уже пройдены</h2><p>Направления, типы задач, цикл. Python и окружение. SQL, NumPy, Pandas. Исследовательский анализ и графики.</p></article>
+    <article class="card"><span class="n">2</span><h2>Куски пока лежат рядом</h2><p>Пока не назван порядок решений, инструменты выглядят отдельными темами, а не одной работой.</p></article>
+    <article class="card"><span class="n">3</span><h2>Здесь собираем полку</h2><p>От вопроса до понедельника, когда результатом пользуется другой человек. В общих чертах.</p></article>
+  </div>
+  <p class="aside">Синтаксис, запросы и виды графиков заново не выводим.</p>
+</section>
+
+<section class="slide tight">
+  <p class="kicker"><span class="pill">Схема</span>Место на курсе</p>
+  <h1>Где мы на курсе</h1>
+  <div class="map">
+    <div class="stack">
+      <article class="card"><h2>Обзор</h2><p>Направления DS, ML и AI Engineering. Типы задач, виды данных, примеры, жизненный цикл.</p></article>
+      <article class="card"><h2>Python и среда</h2><p>Синтаксис, функции, основы ООП, модули. Пакеты, окружение, Jupyter, терминал, Git.</p></article>
+      <article class="card"><h2>Таблицы</h2><p>SQL. NumPy. Pandas: чтение, очистка, преобразование, агрегация.</p></article>
+      <article class="card"><h2>Разбор данных</h2><p>Качество, статистики, распределения, связи, аномалии. matplotlib, seaborn, plotly. Вывод словами.</p></article>
+    </div>
+    <div class="arrow">→</div>
+    <article class="card" style="background:var(--soft); border-color:#b7d4d8">
+      <span class="n">Здесь</span>
+      <h2>Порядок работы</h2>
+      <p>Постановка. Требования. Подготовка данных. Эксперимент. Оценка. Переход к внедрению.</p>
+      <p style="margin-top:10px">Общая полка, на которую встаёт уже пройденное.</p>
+    </article>
+    <div class="arrow">→</div>
+    <article class="card later">
+      <span class="n">Дальше</span>
+      <h2>Устройство шагов</h2>
+      <p>Как именно учат правило, считают качество, готовят признаки и выпускают систему.</p>
+    </article>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Определение</span></p>
+  <h1>Процесс разработки</h1>
+  <p class="def">Последовательность решений от вопроса до работы, которую другой человек может повторить без автора рядом.</p>
+  <div class="grid g3">
+    <article class="card"><h2>Что решают</h2><p>Какое действие изменится, по каким данным, что считается лучшим, кто это заберёт.</p></article>
+    <article class="card"><h2>Дальше по курсу</h2><p>Устройство обучения, формулы метрик, инфраструктура выпуска, виды моделей.</p></article>
+    <article class="card"><h2>Признак, что шаг понят</h2><p>Можно сказать, зачем он стоит именно здесь и какой уже известный инструмент на него кладётся.</p></article>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Пример</span></p>
+  <h1>Один магазин на весь материал</h1>
+  <p class="def">«Письма»: интернет-магазин. По понедельникам маркетолог отправляет не больше 300 готовых писем «вы давно не заходили». Текст уже в шаблоне. Мы отдаём список, кому нажать «отправить».</p>
+  <div class="grid g3">
+    <article class="card"><h2>Общий вид</h2><p>Роли. Типы задач и виды данных. Цикл. Место уже известных инструментов.</p></article>
+    <article class="card"><h2>Порядок решений</h2><p>Постановка, требования, подготовка, эксперимент, оценка, переход к внедрению.</p></article>
+    <article class="card"><h2>Одна глубина</h2><p>В общих чертах. Как устроены шаги изнутри — дальше по курсу.</p></article>
+  </div>
+</section>
+
+<section class="slide dark">
+  <p class="kicker">Три вопроса</p>
+  <h1>С чего собирается карта</h1>
+  <ol class="big">
+    <li><span>1</span>Чем на одном проекте отличаются Data Science, Machine Learning и AI Engineering.</li>
+    <li><span>2</span>Какой ответ хочет задача: число, категорию, группу, аномалию или порядок.</li>
+    <li><span>3</span>Какие данные бывают и почему один бизнес порождает несколько задач сразу.</li>
+  </ol>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Определение</span>Словарь · роли</p>
+  <h1>Data Science</h1>
+  <p class="def">Работа, в которой из данных получают вывод, пригодный для решения: вопрос ясен, данные к нему относятся, вывод можно проверить и пересказать.</p>
+  <div class="grid g3">
+    <article class="card"><h2>Вопрос</h2><p>Без вопроса таблица остаётся таблицей. Вывод отвечает на конкретное «что делать».</p></article>
+    <article class="card"><h2>Проверка</h2><p>Вывод можно сверить с данными и с тем, как устроена работа, а не только с ощущением автора.</p></article>
+    <article class="card"><h2>Модель</h2><p>Может входить в эту работу. Среднее, срез и честный график тоже бывают достаточным выводом.</p></article>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Определение</span>Словарь · роли</p>
+  <h1>Machine Learning</h1>
+  <p class="def">Способ получить правило из примеров, когда его трудно надёжно выписать руками, и применить это правило к новым примерам того же вида.</p>
+  <div class="grid g3">
+    <article class="card"><h2>Примеры</h2><p>Прошлые клиенты, заказы, исходы. По ним правило настраивается.</p></article>
+    <article class="card"><h2>Новые объекты</h2><p>Правило нужно не для архива, а для клиента, которого ещё не разметили.</p></article>
+    <article class="card"><h2>Граница</h2><p>Если короткое правило на бумаге уже работает, машинное обучение ещё не требуется.</p></article>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Определение</span>Словарь · роли</p>
+  <h1>AI Engineering</h1>
+  <p class="def">Доведение данных и правила до повторяемой работы у других людей: известны вход, выход, владелец, расписание и способ остановиться.</p>
+  <div class="grid g3">
+    <article class="card"><h2>Повтор</h2><p>Следующий запуск не зависит от того, что автор помнит, какой файл открывал.</p></article>
+    <article class="card"><h2>Чужие руки</h2><p>Результат забирает другой сотрудник, сервис или дежурный. Ноутбук на личном экране таким результатом не является.</p></article>
+    <article class="card"><h2>Имена инструментов</h2><p>Как это собирают в инфраструктуре — дальше по курсу. Здесь достаточно условий, при которых выпуск уже можно так назвать.</p></article>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Схема</span>Словарь · роли</p>
+  <h1>Три роли, один результат</h1>
+  <div class="grid g3">
+    <article class="card"><span class="n">DS</span><h2>Вывод</h2><p>Верно ли мы поняли данные и можно ли на них опереться в решении.</p></article>
+    <article class="card"><span class="n">ML</span><h2>Правило</h2><p>Лучше ли правило из примеров того способа, который выписывается руками.</p></article>
+    <article class="card"><span class="n">AI Eng</span><h2>Повтор</h2><p>Можно ли получить тот же выход в следующий понедельник без автора рядом.</p></article>
+  </div>
+  <p class="sink">Решение, которым пользуется другой человек</p>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Тезис</span>Словарь · роли</p>
+  <h1>Работа дошла до конца, если сходятся три ответа</h1>
+  <ol class="big">
+    <li><span>1</span>Названо действие, которое изменится.</li>
+    <li><span>2</span>Назван способ понять, что новый вариант лучше прежнего.</li>
+    <li><span>3</span>Назван человек и день, когда это повторится без автора ноутбука.</li>
+  </ol>
+  <p class="aside">Пока любого ответа нет, проект ещё в середине пути, даже если график уже красивый.</p>
+</section>
+
+<section class="slide tight">
+  <p class="kicker"><span class="pill">Словарь</span>Направления</p>
+  <h1>Направления одной строкой</h1>
+  <div class="grid g3">
+    <article class="card"><h2>Табличные задачи</h2><p>Клиент, заказ, платёж, станок, визит. Основной полигон начала курса.</p></article>
+    <article class="card"><h2>Текст</h2><p>Обращение, отзыв, документ. Ответ — категория, извлечение факта или черновик текста.</p></article>
+    <article class="card"><h2>Изображения</h2><p>Снимок, скан, кадр. Ответ — класс, область или измерение.</p></article>
+    <article class="card"><h2>Рекомендации и поиск</h2><p>Порядок объектов под человека или под запрос.</p></article>
+    <article class="card"><h2>Прогноз нагрузки и отказов</h2><p>Спрос, явка, поломка, очередь. Часто число или категория на будущий срок.</p></article>
+    <article class="card"><h2>Генерация</h2><p>Модель порождает текст, картинку или код. Место в цикле то же. Устройство — позже.</p></article>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Схема</span>Направления</p>
+  <h1>Куда легло уже пройденное</h1>
+  <div class="grid g3">
+    <article class="card"><h2>Python</h2><p>На нём записывают проверку, расчёт и график. Функции и модули нужны, когда проверка повторяется.</p></article>
+    <article class="card"><h2>Терминал и окружение</h2><p>Войти в каталог, поднять Jupyter, отделить пакеты проекта от системы.</p></article>
+    <article class="card"><h2>Git</h2><p>Память проекта: формулировка, код, зафиксированная версия.</p></article>
+    <article class="card"><h2>SQL и Pandas</h2><p>Достать строки и собрать таблицу объекта, по которому принимают решение.</p></article>
+    <article class="card"><h2>NumPy</h2><p>Счёт: суммы, окна, простые операции линейной алгебры и статистики.</p></article>
+    <article class="card"><h2>EDA и графики</h2><p>Увидеть качество, форму распределения и странности до того, как верить правилу.</p></article>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Схема</span>Типы задач</p>
+  <h1>Какой ответ нужен задаче</h1>
+  <div class="grid g3">
+    <article class="card"><span class="n">Число</span><h2>Регрессия</h2><p>Сумма, срок, количество, вероятность как число, если решением пользуются именно числом.</p></article>
+    <article class="card"><span class="n">Категория</span><h2>Классификация</h2><p>Один класс из заранее заданного списка.</p></article>
+    <article class="card"><span class="n">Группа</span><h2>Кластеризация</h2><p>Похожие объекты вместе. Имена групп заранее не выданы.</p></article>
+    <article class="card"><span class="n">Редкость</span><h2>Аномалия</h2><p>Объект, который плохо похож на обычные того же рода.</p></article>
+    <article class="card"><span class="n">Порядок</span><h2>Ранжирование</h2><p>Кого или что поставить выше под конкретное действие.</p></article>
+    <article class="card"><span class="n">Порождение</span><h2>Генерация</h2><p>Новый текст, изображение или фрагмент кода. Оценка здесь особенно зависит от задачи.</p></article>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Определение</span>Типы задач · магазин</p>
+  <h1>Регрессия</h1>
+  <p class="def">Предсказание числа.</p>
+  <div class="grid g2">
+    <article class="card"><h2>В «Письмах»</h2><p>На какую сумму клиент купит в ближайшие 30 дней.</p></article>
+    <article class="card"><h2>Рядом, другая задача</h2><p>Купит или нет — уже категория. Сумма и факт покупки требуют разных ответов и разных проверок.</p></article>
+  </div>
+  <p class="aside">Словарь сверяем. Формулу обучения не выводим.</p>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Определение</span>Типы задач · магазин</p>
+  <h1>Классификация</h1>
+  <p class="def">Предсказание категории из заранее известного списка.</p>
+  <div class="grid g2">
+    <article class="card"><h2>В «Письмах»</h2><p>Будет ли у клиента хотя бы один заказ в ближайшие 30 дней: да или нет.</p></article>
+    <article class="card"><h2>Что легко перепутать</h2><p>Вероятность «нет» — число. Решение «писать / не писать» — категория. В требованиях должно быть ясно, чем пользуются.</p></article>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Определение</span>Типы задач · магазин</p>
+  <h1>Кластеризация</h1>
+  <p class="def">Поиск групп похожих объектов, когда готовых категорий заранее нет.</p>
+  <div class="grid g2">
+    <article class="card"><h2>В «Письмах»</h2><p>Сложить клиентов по похожести покупок и самим назвать группы после просмотра.</p></article>
+    <article class="card"><h2>Граница</h2><p>Группа, которую вы нашли, ещё не является целью «вернётся / не вернётся». Это разные задачи.</p></article>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Определение</span>Типы задач · магазин</p>
+  <h1>Аномалии</h1>
+  <p class="def">Поиск объекта, который плохо похож на обычные объекты того же рода.</p>
+  <div class="grid g2">
+    <article class="card"><h2>В «Письмах»</h2><p>Чек, который не похож на обычные чеки этого клиента: ошибка, подарок или чужая карта.</p></article>
+    <article class="card"><h2>Граница</h2><p>Редкий, но ожидаемый случай может быть нормальной категорией. Аномалия — про непохожесть, не про любую редкость.</p></article>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Определение</span>Типы задач · магазин</p>
+  <h1>Ранжирование</h1>
+  <p class="def">Порядок объектов под конкретное действие, когда обработать всех нельзя.</p>
+  <div class="grid g2">
+    <article class="card"><h2>В «Письмах»</h2><p>Кому писать в первую очередь, если писем не больше трёхсот в неделю.</p></article>
+    <article class="card"><h2>Связь с классификацией</h2><p>Метка «уйдёт / останется» может существовать. В работу уходит не метка на всех, а верх списка.</p></article>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Словарь</span>Типы задач</p>
+  <h1>Текст, изображение, генерация</h1>
+  <div class="grid g3">
+    <article class="card"><h2>Текст</h2><p>Категория обращения, тон отзыва, нужный специалист. Данные другие, тип ответа часто всё та же классификация.</p></article>
+    <article class="card"><h2>Изображение</h2><p>Годный снимок или брак, есть объект или нет. К циклу добавляется отдельная цена разметки.</p></article>
+    <article class="card"><h2>Генерация</h2><p>Новый текст или картинка. Вопрос, данные, оценка и владелец никуда не деваются. Как устроена модель — позже.</p></article>
+  </div>
+  <p class="aside">Вид входа не заменяет формулировку решения.</p>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Схема</span>Виды данных</p>
+  <h1>С чем правило вообще имеет дело</h1>
+  <div class="grid g5">
+    <article class="card"><h2>Таблица</h2><p>Строка — объект. Столбец — признак. Основной вид на этом курсе пока.</p></article>
+    <article class="card"><h2>Время</h2><p>Одни и те же измерения по порядку часов, дней, партий.</p></article>
+    <article class="card"><h2>Текст</h2><p>Документ, отзыв, диалог. Порядок слов несёт смысл.</p></article>
+    <article class="card"><h2>Изображение</h2><p>Пиксели, иногда вместе с подписью или числом.</p></article>
+    <article class="card"><h2>Граф</h2><p>Объекты и связи: клиент покупал товар, товар брали другие клиенты.</p></article>
+  </div>
+  <p class="aside">Один проект почти всегда смешивает несколько видов. В модель чаще попадает уже собранная таблица.</p>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Словарь</span>Виды данных</p>
+  <h1>Таблица — текущий полигон</h1>
+  <div class="grid g3">
+    <article class="card"><h2>Строка</h2><p>То, о чём принимают решение: клиент, заказ, визит, станок за смену.</p></article>
+    <article class="card"><h2>Столбец</h2><p>Признак. Его же вы доставали запросом и чистили в Pandas.</p></article>
+    <article class="card"><h2>Цель</h2><p>Столбец, который нужно узнать для новых строк. Его не будет в момент решения.</p></article>
+  </div>
+  <p class="aside">Пока цель не отделена от признаков, таблицы для правила ещё нет. Есть выгрузка.</p>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Словарь</span>Виды данных</p>
+  <h1>Время, текст, картинка, граф</h1>
+  <div class="grid g2">
+    <article class="card"><h2>Время</h2><p>Порядок нельзя перемешивать вслепую: будущее не должно объяснять прошлое. Задача при этом может остаться регрессией или классификацией.</p></article>
+    <article class="card"><h2>Текст и картинка</h2><p>Сначала часто превращаются в таблицу признаков или в разметку. Сам файл ещё не есть объект решения.</p></article>
+    <article class="card"><h2>Граф</h2><p>Связи отвечают на «кто с кем». Для списка писем связь может стать столбцом: сколько похожих клиентов уже ушли.</p></article>
+    <article class="card"><h2>Общий шаг</h2><p>До эксперимента данные приводят к объекту решения. Этот шаг называется подготовкой.</p></article>
+  </div>
+</section>
+
+<section class="slide tight">
+  <p class="kicker"><span class="pill">Пример</span>Применения</p>
+  <h1>Четыре области, те же типы ответа</h1>
+  <div class="grid g2">
+    <article class="card"><h2>Поликлиника</h2><p>Прийдёт ли пациент на запись. Категория. Действие: кому напомнить.</p></article>
+    <article class="card"><h2>Склад</h2><p>Сколько коробок уйдёт за неделю. Число. Действие: сколько заказать.</p></article>
+    <article class="card"><h2>Платежи</h2><p>Операция не похожа на обычные операции клиента. Аномалия. Действие: остановить или спросить.</p></article>
+    <article class="card"><h2>Поддержка</h2><p>Какому специалисту отдать обращение. Категория по тексту. Действие: маршрут заявки.</p></article>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Схема</span>Применения · магазин</p>
+  <h1>Один бизнес, несколько задач</h1>
+  <div class="grid g5">
+    <article class="card"><h2>Число</h2><p>Сумма покупок клиента за 30 дней.</p></article>
+    <article class="card"><h2>Категория</h2><p>Будет ли заказ в эти 30 дней.</p></article>
+    <article class="card"><h2>Группы</h2><p>Похожие корзины без готовых имён.</p></article>
+    <article class="card"><h2>Аномалия</h2><p>Чек не как у этого клиента.</p></article>
+    <article class="card"><h2>Порядок</h2><p>Кому из 300 написать первым.</p></article>
+  </div>
+  <p class="aside">Дальше одна задача: кому из тех, кто не вернётся, достанется письмо.</p>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Тезис</span></p>
+  <h1>Что уже можно зафиксировать</h1>
+  <ol class="big">
+    <li><span>1</span>Data Science может закончиться выводом без модели.</li>
+    <li><span>2</span>Machine Learning нужен, когда правило из примеров обещает быть лучше написанного руками.</li>
+    <li><span>3</span>AI Engineering начинается, когда результат повторяют чужие руки по расписанию.</li>
+    <li><span>4</span>Тип задачи задаётся видом ответа и действием, а не модным названием метода.</li>
+  </ol>
+</section>
+
+<section class="slide dark">
+  <p class="kicker">Цикл</p>
+  <h1>Жизненный цикл как полка</h1>
+  <p class="lead">Его уже показывали в обзоре. Здесь он нужен, чтобы у каждого инструмента появился шаг, а у каждого шага — вопрос, на который шаг отвечает.</p>
+  <p class="aside">Дальше по курсу полку не выбрасывают. На неё ставят устройство.</p>
+</section>
+
+<section class="slide tight">
+  <p class="kicker"><span class="pill">Схема</span>Цикл</p>
+  <h1>Восемь шагов</h1>
+  <div class="steps">
+    <article class="step"><em>1</em><strong>Постановка</strong><span>Какое действие изменится и для какого объекта.</span></article>
+    <article class="step"><em>2</em><strong>Требования</strong><span>Качество, срок, ограничение, цена ошибки — до модели.</span></article>
+    <article class="step"><em>3</em><strong>Данные</strong><span>Откуда строки и что из них можно знать в момент решения.</span></article>
+    <article class="step"><em>4</em><strong>Исследование</strong><span>Качество, распределения, связи, аномалии, вывод словами.</span></article>
+  </div>
+  <div class="steps back" style="margin-top:12px">
+    <article class="step"><em>5</em><strong>Эксперимент</strong><span>Одна записанная гипотеза против простого правила.</span></article>
+    <article class="step"><em>6</em><strong>Оценка</strong><span>Лучше ли вариант прежнего способа на отложенной истории.</span></article>
+    <article class="step"><em>7</em><strong>Внедрение</strong><span>Вход, выход, владелец, расписание, откат.</span></article>
+    <article class="step"><em>8</em><strong>Наблюдение</strong><span>Не уехали ли данные и вопрос после выпуска.</span></article>
+  </div>
+  <p class="aside">Второй ряд продолжает первый. С наблюдения возвращаются назад.</p>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Схема</span>Цикл</p>
+  <h1>Куда возвращает наблюдение</h1>
+  <div class="grid g3" style="flex:1">
+    <article class="card"><span class="n">→ 1</span><h2>К постановке</h2><p>Изменилось действие: писем больше не 300, нужен звонок, горизонт стал неделя, а не месяц.</p></article>
+    <article class="card"><span class="n">→ 3</span><h2>К данным</h2><p>Заказы запаздывают, выросла доля пустой почты, появился тип клиента, которого не было в истории.</p></article>
+    <article class="card"><span class="n">→ 5</span><h2>К эксперименту</h2><p>Список стал хуже простого правила, или требования к цене ошибки пересмотрели.</p></article>
+  </div>
+  <p class="aside">Шаг 8 — не церемония окончания. Это развилка, на какой шаг вернуться.</p>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Определение</span>Шаг 1</p>
+  <h1>Постановка</h1>
+  <p class="def">Названное действие, объект и граница: что именно изменится в работе, если вывод окажется годным.</p>
+  <div class="grid g2">
+    <article class="card bad"><h2>Рано останавливаться</h2><p>«Сделать машинное обучение для роста продаж». Нет ни действия, ни объекта, ни проверки.</p></article>
+    <article class="card good"><h2>Уже можно нести дальше</h2><p>«Каждый понедельник отдать не больше 300 клиентов, которым писать, потому что заказа в ближайшие 30 дней, скорее всего, не будет».</p></article>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Определение</span>Шаг 2</p>
+  <h1>Требования</h1>
+  <p class="def">Договор о результате до того, как понравилась какая-либо модель: качество, срок, объём, объяснение, цена ошибки.</p>
+  <div class="grid g3">
+    <article class="card"><h2>Зачем до модели</h2><p>Иначе критерий подгоняют под то, что случайно получилось.</p></article>
+    <article class="card"><h2>Что входит</h2><p>Срок выдачи, потолок 300 писем, нужная грубость объяснения, какая ошибка дороже.</p></article>
+    <article class="card"><h2>Три слоя</h2><p>Работа, качество, ограничение. Шаг стоит сразу после постановки, до выбора модели.</p></article>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Определение</span>Шаг 3</p>
+  <h1>Данные</h1>
+  <p class="def">Строки, из которых в момент решения уже можно собрать объект, и честный источник целевой переменной для прошлых объектов.</p>
+  <div class="grid g3">
+    <article class="card"><h2>Источник</h2><p>База заказов и клиентов. SQL здесь уже ваш инструмент.</p></article>
+    <article class="card"><h2>Момент решения</h2><p>В признаках имеет право жить только то, что известно к утру понедельника.</p></article>
+    <article class="card"><h2>Подготовка</h2><p>Сырьё ещё не таблица для правила. Сборка объекта — отдельный шаг.</p></article>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Определение</span>Шаг 4</p>
+  <h1>Исследование</h1>
+  <p class="def">Проверка того, что данные вообще способны нести выбранный вопрос: структура, качество, распределения, связи, аномалии, вывод словами.</p>
+  <div class="grid g3">
+    <article class="card"><h2>Уже умеете</h2><p>Базовые статистики, пропуски, странные хвосты, срезы. matplotlib, seaborn, plotly.</p></article>
+    <article class="card"><h2>Зачем в цикле</h2><p>Чтобы не проверять правило на таблице, которой вы не верите.</p></article>
+    <article class="card"><h2>Выход шага</h2><p>Короткий вывод: данным можно верить в таких-то границах, вот что в них странного.</p></article>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Определение</span>Шаг 5</p>
+  <h1>Эксперимент</h1>
+  <p class="def">Проверка одной названной гипотезы на зафиксированных данных по критерию, который договорились раньше.</p>
+  <div class="grid g3">
+    <article class="card"><h2>Не эксперимент</h2><p>Перебрать несколько моделей и оставить ту, у которой красивее число на тех же данных, где её выбирали.</p></article>
+    <article class="card"><h2>Эксперимент</h2><p>Одна записанная перемена. Рядом простое правило. Сравнение на истории, которую не использовали для выбора.</p></article>
+    <article class="card"><h2>Глубина</h2><p>Как устроены сами модели — следующий кусок курса. Здесь — форма опыта.</p></article>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Определение</span>Шаг 6</p>
+  <h1>Оценка</h1>
+  <p class="def">Решение, стал ли вариант лучше прежнего способа именно в том действии, которое назвали в постановке.</p>
+  <div class="grid g3">
+    <article class="card"><h2>Не оценка</h2><p>Одно число качества без прежнего способа и без цены ошибки.</p></article>
+    <article class="card"><h2>Оценка</h2><p>На отложенной истории список полезнее простого правила в рамках 300 писем.</p></article>
+    <article class="card"><h2>Провал</h2><p>Честный минус закрывает гипотезу. Это тоже результат шага.</p></article>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Определение</span>Шаг 7</p>
+  <h1>Внедрение</h1>
+  <p class="def">Правило начинает менять чужое действие на новых данных: известны вход, выход, владелец и день.</p>
+  <div class="grid g2">
+    <article class="card"><h2>Уже внедрение</h2><p>Понедельничный список у маркетолога, собранный повторяемым запуском.</p></article>
+    <article class="card"><h2>Ещё исследование</h2><p>Ноутбук, который открывает только автор и только когда вспомнит.</p></article>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Определение</span>Шаг 8</p>
+  <h1>Наблюдение</h1>
+  <p class="def">После выпуска те же срезы, что и в исследовании, отвечают, не уехали ли данные, вопрос или качество.</p>
+  <div class="grid g3">
+    <article class="card"><h2>Смотрят</h2><p>Доля пустой почты, доля одноразовых клиентов, опоздание заказов, попадание списка.</p></article>
+    <article class="card"><h2>Возвращаются</h2><p>На постановку, на данные или на эксперимент. Куда именно — по тому, что сломалось.</p></article>
+    <article class="card"><h2>Инструмент</h2><p>Те же графики и агрегаты. Новый пакет ради наблюдения не нужен.</p></article>
+  </div>
+</section>
+
+<section class="slide tight">
+  <p class="kicker"><span class="pill">Схема</span>Инструменты</p>
+  <h1>Что кладётся на какой шаг</h1>
+  <div class="steps">
+    <article class="step"><em>1</em><strong>Постановка</strong><span>Русский язык и один абзац в репозитории.</span></article>
+    <article class="step"><em>2</em><strong>Требования</strong><span>Тот же абзац: срок, потолок, цена ошибки.</span></article>
+    <article class="step"><em>3</em><strong>Данные</strong><span>SQL и Pandas.</span></article>
+    <article class="step"><em>4</em><strong>Исследование</strong><span>Pandas, NumPy, matplotlib, seaborn, plotly.</span></article>
+  </div>
+  <div class="steps back" style="margin-top:12px">
+    <article class="step"><em>5</em><strong>Эксперимент</strong><span>Jupyter, журнал, Git, зафиксированное окружение.</span></article>
+    <article class="step"><em>6</em><strong>Оценка</strong><span>Сравнение с простым правилом, график или таблица.</span></article>
+    <article class="step"><em>7</em><strong>Внедрение</strong><span>Повторяемый запуск, владелец, Git с версией выпуска.</span></article>
+    <article class="step"><em>8</em><strong>Наблюдение</strong><span>Те же срезы и графики по расписанию.</span></article>
+  </div>
+</section>
+
+<section class="slide tight">
+  <p class="kicker"><span class="pill">Словарь</span>Инструменты · код и память</p>
+  <h1>Python, терминал, Jupyter, Git</h1>
+  <div class="grid g2">
+    <article class="card"><h2>Python</h2><p>Функции и модули — когда один и тот же счёт надо вызвать ещё раз, а не скопировать ячейку.</p></article>
+    <article class="card"><h2>Терминал</h2><p>Дверь в каталог проекта, запуск, проверка, какое окружение сейчас живо.</p></article>
+    <article class="card"><h2>Окружение и пакеты</h2><p>Часть воспроизводимости. Чужой компьютер и вы через семестр поднимают тот же набор.</p></article>
+    <article class="card"><h2>Jupyter и Git</h2><p>Ноутбук смотрит. Git помнит формулировку, код и выбранную версию. Одно другое не заменяет.</p></article>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Словарь</span>Инструменты · таблицы</p>
+  <h1>SQL, NumPy, Pandas</h1>
+  <div class="grid g3">
+    <article class="card"><h2>SQL</h2><p>Достать и соединить то, что лежит в базе: клиент, заказы, категории. Фильтр, группировка, агрегация — уже ваши.</p></article>
+    <article class="card"><h2>Pandas</h2><p>Собрать таблицу объекта решения, почистить, сгруппировать, оставить столбцы, которые имеют право жить в понедельник утром.</p></article>
+    <article class="card"><h2>NumPy</h2><p>Посчитать по столбцам и массивам: давность, суммы, средние, простую статистику. Это ещё не модель.</p></article>
+  </div>
+  <p class="aside">Те же инструменты, другой вопрос: кого положить в список.</p>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Словарь</span>Инструменты · разбор</p>
+  <h1>Исследовательский анализ и три графика</h1>
+  <div class="grid g3">
+    <article class="card"><h2>Что смотрят</h2><p>Структура, пропуски, дубли, типы, распределения, связи, хвосты. Вывод — несколько предложений, не альбом картинок.</p></article>
+    <article class="card"><h2>matplotlib и seaborn</h2><p>Основной разбор: распределение давности заказа, доли по типу клиента, пропуски.</p></article>
+    <article class="card"><h2>plotly</h2><p>Когда срез надо покрутить глазами или показать живому заказчику. Для понедельничного списка не обязателен.</p></article>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Пример</span>«Письма»</p>
+  <h1>Один магазин</h1>
+  <ul class="facts">
+    <li><b>12&nbsp;000</b><span>клиентов хотя бы с одним заказом</span></li>
+    <li><b>30 дней</b><span>горизонт: будет ли новый заказ</span></li>
+    <li><b>18%</b><span>за следующий месяц не возвращаются</span></li>
+    <li><b>300</b><span>писем в неделю, больше нельзя</span></li>
+    <li><b>6%</b><span>клиентов без почты</span></li>
+  </ul>
+  <p class="def" style="font-size:26px">Маркетолог жмёт «отправить» по готовому шаблону. Наша работа — список. Числа учебные, чтобы дальше сходилась арифметика.</p>
+  <p class="aside">Не схема товаров и отзывов. Тот пример учил таблицы. Этот учит решение.</p>
+</section>
+
+<section class="slide tight">
+  <p class="kicker"><span class="pill">Схема</span>«Письма» по циклу</p>
+  <h1>Те же восемь шагов на примере</h1>
+  <div class="steps">
+    <article class="step"><em>1</em><strong>Постановка</strong><span>Кому из не более чем 300 написать.</span></article>
+    <article class="step"><em>2</em><strong>Требования</strong><span>Список к утру понедельника. Объяснение человеческое.</span></article>
+    <article class="step"><em>3</em><strong>Данные</strong><span>Клиенты и заказы, известные к этому утру.</span></article>
+    <article class="step"><em>4</em><strong>Исследование</strong><span>18% уходят, 6% без почты, новички уходят чаще.</span></article>
+  </div>
+  <div class="steps back" style="margin-top:12px">
+    <article class="step"><em>5</em><strong>Эксперимент</strong><span>Одна новая гипотеза рядом с правилом «дольше всех не покупал».</span></article>
+    <article class="step"><em>6</em><strong>Оценка</strong><span>Список ловит больше ушедших, чем простое правило.</span></article>
+    <article class="step"><em>7</em><strong>Внедрение</strong><span>Файл у маркетолога раз в неделю.</span></article>
+    <article class="step"><em>8</em><strong>Наблюдение</strong><span>Не опоздали ли заказы, не выросла ли пустая почта.</span></article>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Тезис</span>Уже ваши руки</p>
+  <h1>Что на этом пути вы уже можете сделать</h1>
+  <ol class="big">
+    <li><span>1</span>Достать клиентов и заказы запросом и собрать таблицу клиента.</li>
+    <li><span>2</span>Посчитать давность, суммы и доли. Посмотреть распределения и пропуски.</li>
+    <li><span>3</span>Написать вывод: кому письмо не дойдёт и какой срез ведёт себя иначе.</li>
+    <li><span>4</span>Положить формулировку, ноутбук и версии в Git и в окружение.</li>
+  </ol>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Тезис</span>Пока вывеска</p>
+  <h1>Что пока только называем</h1>
+  <div class="grid g2">
+    <article class="card"><h2>Как из примеров получается правило</h2><p>Виды моделей и ход обучения. Дальше по курсу.</p></article>
+    <article class="card"><h2>Формулы качества</h2><p>Имена встретятся. Здесь достаточно цены ошибки и сравнения с простым правилом.</p></article>
+    <article class="card"><h2>Как не подглядеть ответ</h2><p>Ловушку видно по определению. Приёмы разметки по времени — в углублении.</p></article>
+    <article class="card"><h2>Инфраструктура выпуска</h2><p>Очереди, сервисы, мониторинговые системы. Здесь — владелец, расписание, откат.</p></article>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Тезис</span></p>
+  <h1>Пять фраз</h1>
+  <ol class="big">
+    <li><span>1</span>Три роли сходятся в чужом решении, а не в трёх несвязанных предметах.</li>
+    <li><span>2</span>Тип задачи — это вид ответа и действие.</li>
+    <li><span>3</span>Вид данных вид ответа не отменяет.</li>
+    <li><span>4</span>Цикл возвращает к вопросу, к данным или к опыту.</li>
+    <li><span>5</span>У каждого уже пройденного инструмента есть свой шаг.</li>
+  </ol>
+</section>
+
+<section class="slide dark">
+  <p class="kicker">Сборка</p>
+  <h1>Карта собрана</h1>
+  <p class="lead">Дальше те же «Письма», уже как последовательность решений.</p>
+  <p class="aside">Устройство моделей — дальше по курсу.</p>
+</section>
+
+<section class="slide dark">
+  <p class="kicker">Решения</p>
+  <h1>От вопроса до понедельника</h1>
+  <p class="lead">Постановка, требования, подготовка данных, эксперимент, оценка и переход к внедрению.</p>
+  <p class="aside">Тот же пример «Письма». Глубина каждого шага — дальше по курсу. Здесь — что на шаге решают и в каком порядке.</p>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Схема</span>Порядок</p>
+  <h1>Сначала опыт, потом выпуск</h1>
+  <div class="grid g2">
+    <article class="card">
+      <span class="n">1</span>
+      <h2>Собрать честный опыт</h2>
+      <p>Постановка. Требования. Подготовка. Форма эксперимента: простое правило, одна гипотеза, журнал.</p>
+    </article>
+    <article class="card">
+      <span class="n">2</span>
+      <h2>Решить, выпускать ли</h2>
+      <p>Цена ошибки. Сравнение. Отрицательный результат. Контракт внедрения.</p>
+    </article>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Определение</span>Постановка</p>
+  <h1>Бизнес-вопрос и задача для правила</h1>
+  <div class="grid g2" style="flex:1">
+    <article class="card">
+      <h2>Бизнес-вопрос</h2>
+      <p>Кому маркетолог должен нажать «отправить», чтобы напомнить тем, кто иначе не вернётся, и не разослать письмо всем.</p>
+    </article>
+    <article class="card">
+      <h2>Задача для правила</h2>
+      <p>Упорядочить клиентов с хотя бы одним заказом по риску не купить в ближайшие 30 дней и отдать верх списка, не длиннее 300, без пустой почты.</p>
+    </article>
+  </div>
+  <p class="aside">Вопрос говорит, чья работа изменится. Задача говорит, что именно считается по данным.</p>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Пример</span>Постановка</p>
+  <h1>Формулировка, с которой нельзя идти</h1>
+  <div class="grid g2">
+    <article class="card bad"><h2>Нет действия</h2><p>«Поднять продажи моделью». Не сказано, кто что сделает иначе в понедельник.</p></article>
+    <article class="card bad"><h2>Нет объекта</h2><p>«Понять клиентов». Не сказано, строка — это клиент, заказ или визит на сайт.</p></article>
+    <article class="card bad"><h2>Нет горизонта</h2><p>«Кто уходит». Уходит за неделю, за месяц и навсегда — три разные цели.</p></article>
+    <article class="card bad"><h2>Нет проверки</h2><p>«Чтобы было умно». Не сказано, какое простое правило новый список обязан обогнать.</p></article>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Пример</span>Постановка</p>
+  <h1>Формулировка, с которой уже можно идти</h1>
+  <p class="def" style="font-size:26px">Каждый понедельник к 9:00 отдать маркетологу не больше 300 клиентов с заказом и с почтой, у которых в ближайшие 30 дней заказа, скорее всего, не будет. Шаблон «вы давно не заходили» уже готов, маркетолог только жмёт «отправить». Список годен, если на отложенном месяце он ловит больше реально не вернувшихся, чем порядок «дольше всех не покупал».</p>
+  <p class="aside">В одном абзаце есть человек, день, потолок, объект, горизонт и прежний способ.</p>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Схема</span>Постановка</p>
+  <h1>Четыре поля, без которых шаг не закрыт</h1>
+  <div class="grid g2">
+    <article class="card"><span class="n">1</span><h2>Действие</h2><p>Что изменится у другого человека. Здесь: кому напишут письмо.</p></article>
+    <article class="card"><span class="n">2</span><h2>Объект и цель</h2><p>Строка и то, что нужно о ней узнать. Клиент. Не будет заказа 30 дней.</p></article>
+    <article class="card"><span class="n">3</span><h2>Момент решения</h2><p>Какие сведения уже существуют к утру понедельника. Заказы после этого утра в признаки не входят.</p></article>
+    <article class="card"><span class="n">4</span><h2>Прежний способ</h2><p>С чем сравниваем. Порядок по числу дней с последнего заказа.</p></article>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Определение</span>Постановка</p>
+  <h1>Целевая переменная</h1>
+  <p class="def">То, что нужно узнать об объекте, записанное так, чтобы по прошлым данным это можно было проверить.</p>
+  <div class="grid g3">
+    <article class="card"><h2>В «Письмах»</h2><p>Для клиента на утро понедельника: был ли заказ в следующие 30 дней. Для прошлых понедельников ответ уже известен.</p></article>
+    <article class="card"><h2>Для нового клиента</h2><p>В утро решения этого столбца ещё нет. Его как раз и оценивают правилом.</p></article>
+    <article class="card"><h2>Проверка записи</h2><p>Два человека по одной фразе цели собирают один и тот же столбец. Иначе эксперимент невоспроизводим.</p></article>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Тезис</span>Постановка</p>
+  <h1>Что правило не забирает у людей</h1>
+  <div class="grid g3">
+    <article class="card"><h2>Текст письма</h2><p>Шаблон уже готов. Маркетолог только жмёт «отправить». Мы отдаём список, не текст.</p></article>
+    <article class="card"><h2>Исключения</h2><p>Жалоба, болезнь, уже идущая переписка. Их может вычеркнуть человек. Это часть постановки, не помеха.</p></article>
+    <article class="card"><h2>Обещание выручки</h2><p>Список меняет, кому напишут. Выросли ли продажи, смотрят отдельно и позже. Это не та же целевая переменная.</p></article>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Тезис</span>Требования</p>
+  <h1>Требования фиксируют до модели</h1>
+  <ol class="big">
+    <li><span>1</span>Сначала договор, каким результат будет годным.</li>
+    <li><span>2</span>Потом данные и опыт.</li>
+    <li><span>3</span>Если число подгоняют под удачный опыт, это уже другой договор. Его записывают заново и проверяют на новой отложенной истории.</li>
+  </ol>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Схема</span>Требования</p>
+  <h1>Три слоя договора</h1>
+  <div class="grid g3" style="flex:1">
+    <article class="card"><span class="n">Слой 1</span><h2>Работа</h2><p>Кто получает результат, в какой день, в каком виде, какой длины список, кого в нём быть не может.</p></article>
+    <article class="card"><span class="n">Слой 2</span><h2>Качество</h2><p>Что значит «лучше»: больше пойманных уходов среди 300, чем у простого правила, на отложенном месяце.</p></article>
+    <article class="card"><span class="n">Слой 3</span><h2>Ограничение</h2><p>Какое объяснение посильно человеку, какая ошибка дороже, сколько есть времени на запуск.</p></article>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Определение</span>Требования · качество</p>
+  <h1>Качество здесь — договор, не формула</h1>
+  <p class="def">Заранее названное правило, по которому один список признают лучше другого в том действии, которое вы выбрали.</p>
+  <div class="grid g2">
+    <article class="card"><h2>В «Письмах»</h2><p>Среди 300 писем больше людей, которые действительно не вернулись за 30 дней.</p></article>
+    <article class="card"><h2>Что останется на потом</h2><p>Имена и формулы метрик. Они понадобятся, когда договоров станет несколько и их придётся считать одинаково. Здесь договор один.</p></article>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Схема</span>Требования · ограничения</p>
+  <h1>Срок, объяснение, цена ошибки</h1>
+  <div class="grid g3">
+    <article class="card"><h2>Срок</h2><p>Понедельник, 9:00. Список, который готов в среду, эту рассылку пропускает.</p></article>
+    <article class="card"><h2>Объяснение</h2><p>Достаточно уровня «давно не покупал, чек падал, это новичок». Формула модели в письмо не входит.</p></article>
+    <article class="card"><h2>Цена ошибки</h2><p>Лишнее письмо дёшево. Молча потерять постоянного клиента дороже. При потолке 300 это означает порядок, а не порог «написать всем подозрительным».</p></article>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Тезис</span>Требования</p>
+  <h1>Когда опыт пора останавливать</h1>
+  <ol class="big">
+    <li><span>1</span>Новый список на отложенной истории устойчиво лучше простого правила.</li>
+    <li><span>2</span>Либо несколько честных попыток его не обогнали. Тогда в понедельник уходит простое правило.</li>
+    <li><span>3</span>Либо кончился срок договора. Нелучший список, опоздавший к понедельнику, договор не выполняет.</li>
+  </ol>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Схема</span>Данные</p>
+  <h1>Откуда берутся строки</h1>
+  <div class="grid g3">
+    <article class="card"><span class="n">1</span><h2>Уже есть в базе</h2><p>Клиенты, заказы, категории. Это основной источник «Писем». SQL вы уже писали.</p></article>
+    <article class="card"><span class="n">2</span><h2>Надо разметить</h2><p>Тон отзыва, годность фото, тип обращения. Разметка сама стоит времени и ошибок. Пока только называем, что такой источник бывает.</p></article>
+    <article class="card"><span class="n">3</span><h2>Появится после решения</h2><p>Открыли ли письмо, вернулся ли клиент, выросла ли выручка. Это проверка, не признак утра понедельника.</p></article>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Определение</span>Данные</p>
+  <h1>Сырьё и таблица решения</h1>
+  <div class="grid g2">
+    <article class="card"><h2>Сырьё</h2><p>Журнал заказов: много строк на одного клиента, разное время, пустые поля, возвраты.</p></article>
+    <article class="card"><h2>Таблица решения</h2><p>Одна строка — один клиент на конкретное утро. Столбцы — только то, что к этому утру уже произошло. Цель — что произошло в следующие 30 дней. Для будущего утра цели в строке нет.</p></article>
+  </div>
+  <p class="aside">Пока эти две таблицы не различены, подготовка не началась. Есть файл.</p>
+</section>
+
+<section class="slide tight">
+  <p class="kicker"><span class="pill">Схема</span>Подготовка</p>
+  <h1>Цепочка от выгрузки до опыта</h1>
+  <div class="grid g5">
+    <article class="card"><span class="n">1</span><h2>Выгрузка</h2><p>SQL. Клиенты и заказы до выбранного утра.</p></article>
+    <article class="card"><span class="n">2</span><h2>Качество</h2><p>Пропуски, дубли, типы, хвосты. Это уже ваш EDA.</p></article>
+    <article class="card"><span class="n">3</span><h2>Объект</h2><p>Pandas. Одна строка — клиент на это утро.</p></article>
+    <article class="card"><span class="n">4</span><h2>Признаки</h2><p>Только факты, живые в момент решения.</p></article>
+    <article class="card"><span class="n">5</span><h2>Отложенный кусок</h2><p>История, по которой выбирают, и история, по которой судят, разведены.</p></article>
+  </div>
+  <p class="aside">Как конструировать признаки и как резать время — углубление. Обязателен сам порядок пяти клеток.</p>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Словарь</span>Подготовка · качество</p>
+  <h1>То, что вы уже смотрите в EDA</h1>
+  <div class="grid g2">
+    <article class="card"><h2>Структура</h2><p>Какие сущности приехали, сходятся ли ключи клиента и заказа, нет ли дат из будущего файла.</p></article>
+    <article class="card"><h2>Пустоты и дубли</h2><p>Пустая почта — не «средний клиент». Это человек, которому письмо не уйдёт. Дубль клиента раздувает список.</p></article>
+    <article class="card"><h2>Форма</h2><p>Распределение давности, доли по числу прошлых заказов, странные суммы. matplotlib и seaborn здесь дома.</p></article>
+    <article class="card"><h2>Вывод</h2><p>Двумя фразами: чему в таблице можно верить и кого нельзя класть в 300 писем ещё до всякого правила.</p></article>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Определение</span>Подготовка</p>
+  <h1>Утечка</h1>
+  <p class="def">В признаки попало сведение, которого в момент решения ещё не существует.</p>
+  <table class="mx">
+    <thead><tr><th>К утру понедельника уже есть</th><th>Этого в признаках быть не должно</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="hit"><b>Можно</b>Заказы и возвраты до этого утра. Дни с последней покупки. Средний чек прошлого квартала. Есть ли почта.</td>
+        <td class="miss"><b>Нельзя</b>Будет ли заказ в следующие 30 дней. Открыли ли будущее письмо. Жалоба, которую клиент напишет уже после того, как ушёл.</td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="aside">Признак не имеет права знать развязку. Как отрезать время — дальше по курсу.</p>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Схема</span>Подготовка</p>
+  <h1>Зачем делить историю</h1>
+  <div class="grid g2">
+    <article class="card"><h2>Кусок, на котором выбирают</h2><p>По нему смотрят данные, придумывают простое правило и проверяют гипотезу. Он заканчивается раньше.</p></article>
+    <article class="card good"><h2>Кусок, на котором судят</h2><p>Более поздний месяц. Его не открывают, пока не записан выбор. Иначе правило подгоняется под ответ.</p></article>
+  </div>
+  <p class="aside">Для «Писем» резать нужно по времени, а не перемешивать клиентов случайно: мы предсказываем будущее, а не пропущенную строку в архиве. Приёмы резки — дальше.</p>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Словарь</span>Подготовка · инструменты</p>
+  <h1>Ваши инструменты на этой цепочке</h1>
+  <div class="grid g4">
+    <article class="card"><h2>SQL</h2><p>Соединить клиента с заказами до утра решения. Отфильтровать тех, у кого заказа не было никогда.</p></article>
+    <article class="card"><h2>Pandas</h2><p>Свернуть заказы в одну строку клиента. Убрать пустую почту из кандидатов в список.</p></article>
+    <article class="card"><h2>NumPy</h2><p>Дни с покупки, суммы, средние. Счёт, который потом можно повторить.</p></article>
+    <article class="card"><h2>Графики</h2><p>Показать 18%, 6% без почты и то, что новички с одним заказом уходят чаще.</p></article>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Определение</span>Эксперимент</p>
+  <h1>Опыт — это записанная гипотеза</h1>
+  <p class="def">Одна названная перемена против прежнего способа, на данных, которые зафиксированы до просмотра исхода.</p>
+  <div class="grid g3">
+    <article class="card"><span class="n">1</span><h2>Гипотеза</h2><p>«Падение среднего чека добавит пойманных уходов сверх давности покупки».</p></article>
+    <article class="card"><span class="n">2</span><h2>Прежний способ</h2><p>Сортировка по дням без заказа. Верхние 300 среди тех, у кого есть почта.</p></article>
+    <article class="card"><span class="n">3</span><h2>Суд</h2><p>Отложенный месяц. Критерий из требований, не новое число, выбранное после победы.</p></article>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Тезис</span>Эксперимент</p>
+  <h1>Сначала правило, которое пишется руками</h1>
+  <div class="grid g2">
+    <article class="card"><h2>Простое правило «Писем»</h2><p>Чем больше дней с последнего заказа, тем выше в списке. Берём 300 человек с почтой.</p></article>
+    <article class="card"><h2>Зачем оно раньше модели</h2><p>Оно уже принимает то же решение. Модель имеет право его заменить только если на отложенной истории список становится полезнее.</p></article>
+  </div>
+  <p class="aside">Имя «базовое решение» означает то же самое: прежний способ, с которым сравнивают.</p>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Тезис</span>Эксперимент</p>
+  <h1>За раз меняют одну вещь</h1>
+  <ol class="big">
+    <li><span>1</span>Одна гипотеза в журнале: что добавили и зачем.</li>
+    <li><span>2</span>Простое правило в этом опыте не переписывают. Иначе непонятно, что именно сработало.</li>
+    <li><span>3</span>Следующую перемену начинают после записанного исхода, не вместо него.</li>
+  </ol>
+  <p class="aside">Дальше по курсу опытов станет больше. Журнал «что изменилось» останется обязательным и там.</p>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Схема</span>Эксперимент · память</p>
+  <h1>Журнал, версии, окружение</h1>
+  <div class="grid g2">
+    <article class="card"><h2>Четыре строки журнала</h2><p>Гипотеза. Что изменено. На каком куске истории судили. Стало ли лучше простого правила.</p></article>
+    <article class="card"><h2>Git</h2><p>Формулировка, код и выбранная версия. Через месяц по ним видно, что сравнивали именно это.</p></article>
+    <article class="card"><h2>Окружение</h2><p>Набор пакетов, при котором ноутбук открывается у соседа и у вас через семестр.</p></article>
+    <article class="card"><h2>Терминал</h2><p>Войти в каталог, поднять нужное окружение, запустить. Дверь, не отдельная тема.</p></article>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Тезис</span>Эксперимент</p>
+  <h1>Ноутбук смотрит. Понедельник запускают иначе</h1>
+  <div class="grid g3">
+    <article class="card"><h2>Jupyter</h2><p>Место исследования: график, срез, черновик правила. Ячейки помнят порядок только пока помните вы.</p></article>
+    <article class="card"><h2>Повторяемый запуск</h2><p>Функция или модуль, которые считают список с начала и до файла. Основы ООП и модулей нужны здесь, когда черновик стабилен.</p></article>
+    <article class="card"><h2>Чужой календарь</h2><p>Понедельник 9:00 принадлежит маркетологу. Открытый ноутбук автора в этот календарь не попадает.</p></article>
+  </div>
+</section>
+
+<section class="slide dark">
+  <p class="kicker">Оценка</p>
+  <h1>Оценка и переход к внедрению</h1>
+  <p class="lead">Сначала решаем, есть ли улучшение. Потом решаем, можно ли отдать это улучшение в чужие руки.</p>
+  <p class="aside">Формулы метрик и устройство выпуска — дальше. Здесь — решение и контракт.</p>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Тезис</span>Оценка</p>
+  <h1>Качество правила и польза решения</h1>
+  <div class="grid g2">
+    <article class="card"><h2>Качество на истории</h2><p>На отложенном месяце список и простое правило различаются числом пойманных уходов.</p></article>
+    <article class="card"><h2>Польза в работе</h2><p>Маркетолог успевает отправить 300 писем к нужному дню и понимает, почему человек в списке.</p></article>
+  </div>
+  <p class="aside">Сильное число при списке, который никто не успевает отправить, договор слоёв 1 и 2 сразу не выполняет.</p>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Тезис</span>Оценка</p>
+  <h1>Отложенный месяц — всё ещё история</h1>
+  <ol class="big">
+    <li><span>1</span>Он честнее, чем месяц, на котором правило выбирали.</li>
+    <li><span>2</span>Он всё равно прошлое. Следующий живой понедельник может быть другим.</li>
+    <li><span>3</span>Поэтому выпуск не отменяет наблюдения. Оценка выпускает. Наблюдение проверяет, что мир не уехал.</li>
+  </ol>
+</section>
+
+<section class="slide tight">
+  <p class="kicker"><span class="pill">Схема</span>Оценка</p>
+  <h1>Четыре исхода одного письма</h1>
+  <table class="mx">
+    <thead>
+      <tr><th></th><th>Написали</th><th>Не написали</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th>Не вернулся</th>
+        <td class="hit"><b>Поймали</b>Письмо попало в того, ради кого затеян список.</td>
+        <td class="miss"><b>Пропустили</b>Человек ушёл без письма.</td>
+      </tr>
+      <tr>
+        <th>Вернулся бы сам</th>
+        <td class="miss"><b>Потревожили зря</b>Письмо потрачено, место в трёхстах занято.</td>
+        <td class="hit"><b>Верно оставили</b>Место в списке сохранили для другого.</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Тезис</span>Оценка</p>
+  <h1>Две ошибки стоят по-разному</h1>
+  <div class="grid g2">
+    <article class="card warn"><h2>Лишнее письмо</h2><p>Дёшево само по себе. Дорого только тем, что заняло одно место из 300.</p></article>
+    <article class="card bad"><h2>Молчание</h2><p>Постоянный клиент ушёл без письма. В договоре «Писем» это названо более дорогой ошибкой.</p></article>
+  </div>
+  <p class="aside">В поликлинике или в платежах цены могут стоять наоборот. Цену приносят требования, не таблица ошибок.</p>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Тезис</span>Оценка · «Письма»</p>
+  <h1>Доля верных ответов здесь врёт</h1>
+  <ul class="facts">
+    <li><b>18%</b><span>не возвращаются</span></li>
+    <li><b>82%</b><span>вернутся. Это дополнение.</span></li>
+    <li><b>0 писем</b><span>если сказать «все вернутся»</span></li>
+    <li><b>82% совпадений</b><span>и ноль писем уходит покупателям</span></li>
+  </ul>
+  <p class="def" style="font-size:26px">Правило «все вернутся» почти всегда угадывает строку и не меняет ни одного письма. Список из 300 оценивают числом пойманных уходов, а не общей долей совпадений.</p>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Схема</span>Оценка · «Письма»</p>
+  <h1>Сравнивают с простым правилом</h1>
+  <ul class="facts">
+    <li><b>54</b><span>уйдут среди случайных 300. 18% от 300.</span></li>
+    <li><b>90</b><span>ловит правило «дольше всех не покупал»</span></li>
+    <li><b>&gt; 90</b><span>порог, после которого новую гипотезу вообще обсуждают</span></li>
+  </ul>
+  <p class="aside">Числа учебные. Случайный список уже пойман арифметикой. Простое правило в примере его обгоняет. Модель нужна как замена девяноста, а не как замена фразы «мы что-то предсказали».</p>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Тезис</span>Оценка</p>
+  <h1>Минус в журнале — результат</h1>
+  <div class="grid g3">
+    <article class="card"><h2>Гипотеза закрыта</h2><p>Падение чека не добавило пойманных уходов сверх давности. В понедельник остаётся прежний порядок.</p></article>
+    <article class="card"><h2>Что записано</h2><p>Что пробовали, на каком месяце, каким было число. Следующий человек это не повторяет вслепую.</p></article>
+    <article class="card"><h2>Что не делают</h2><p>Не подбирают новую метрику, лишь бы минус стал плюсом. Договор при этом пришлось бы писать заново.</p></article>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Определение</span>Внедрение</p>
+  <h1>Выпуск меняет режим</h1>
+  <p class="def">С этого момента ошибка случается в чужой работе и на новых данных, а не на слайде.</p>
+  <div class="grid g3">
+    <article class="card"><h2>До</h2><p>Можно пересчитать, выбросить гипотезу, перерисовать график.</p></article>
+    <article class="card"><h2>После</h2><p>Письмо ушло. Откат означает «следующий список другим способом», а не «отменить прошлый понедельник».</p></article>
+    <article class="card"><h2>Порог</h2><p>Пока режим не сменился, слова «мы внедрили» рано. Идёт исследование.</p></article>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Схема</span>Внедрение</p>
+  <h1>Прототип и продукт</h1>
+  <table class="mx">
+    <thead><tr><th></th><th>Прототип</th><th>Уже можно отдавать</th></tr></thead>
+    <tbody>
+      <tr><th>Где живёт</th><td>Ноутбук автора</td><td class="hit">Повторяемый запуск из зафиксированной версии</td></tr>
+      <tr><th>Кто рядом</th><td>Автор помнит порядок ячеек</td><td class="hit">Владелец умеет получить файл без автора</td></tr>
+      <tr><th>Вход и выход</th><td>Понятны тому, кто собирал</td><td class="hit">Названы: какие таблицы на входе, какой список на выходе</td></tr>
+      <tr><th>Ошибка</th><td>Видна на графике</td><td class="hit">Видна маркетологу в понедельник, и есть чем заменить список</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Схема</span>Внедрение · контракт</p>
+  <h1>Вход, выход, владелец</h1>
+  <div class="grid g3">
+    <article class="card"><h2>Вход</h2><p>Клиенты и заказы, доехавшие к утру понедельника. Если выгрузка пустая или старше договора, список не строят.</p></article>
+    <article class="card"><h2>Выход</h2><p>Не больше 300 строк: кому писать и короткая причина уровня человека. Без пустой почты.</p></article>
+    <article class="card"><h2>Владелец</h2><p>Маркетолог. Он забирает файл в 9:00 и он же говорит, что рассылка на этой неделе отменена.</p></article>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Схема</span>Наблюдение</p>
+  <h1>Данные уехали</h1>
+  <div class="grid g2">
+    <article class="card bad"><h2>Поводы не отправлять список</h2><p>Заказы приехали с опозданием. Доля пустой почты заметно выше 6%. Появилась группа клиентов, которой не было в истории. Попадание списка просело к случайным 54.</p></article>
+    <article class="card good"><h2>Что делают</h2><p>В этот понедельник уходит простое правило или не уходит ничего. Потом возврат: к данным, к исследованию или к постановке. Те же срезы, что уже были в EDA.</p></article>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Тезис</span>Внедрение</p>
+  <h1>Откат готов до первого понедельника</h1>
+  <ol class="big">
+    <li><span>1</span>Прежний способ остаётся запущенным: те же 300 по давности заказа.</li>
+    <li><span>2</span>Условия отката записаны: опоздавшие данные, пустой файл, провал качества, отказ маркетолога.</li>
+    <li><span>3</span>Кто имеет право сказать «сегодня по-старому», назван по роли, а не «напишем автору».</li>
+  </ol>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Тезис</span>Внедрение</p>
+  <h1>Кто говорит «выпускаем»</h1>
+  <div class="grid g3">
+    <article class="card"><h2>Тот, кто отвечает за действие</h2><p>Маркетолог. Ему в понедельник жать «отправить».</p></article>
+    <article class="card"><h2>Тот, кто отвечает за честность сравнения</h2><p>Автор расчёта. Он показывает 90 и новое число на одном и том же отложенном месяце.</p></article>
+    <article class="card"><h2>Чего не хватает для выпуска</h2><p>Красивого графика без владельца. Совпадения автора и заказчика в одном лице без записанного договора.</p></article>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Пример</span>«Письма» · постановка</p>
+  <h1>Поля, уже заполненные</h1>
+  <div class="grid g2">
+    <article class="card"><span class="n">Действие</span><p>Маркетолог отправляет не больше 300 готовых писем тем, кто иначе, скорее всего, не купит в ближайшие 30 дней.</p></article>
+    <article class="card"><span class="n">Объект и цель</span><p>Клиент с хотя бы одним заказом. Цель прошлых строк: был ли заказ в следующие 30 дней.</p></article>
+    <article class="card"><span class="n">Момент</span><p>Утро понедельника. Признаки только из фактов до этого утра.</p></article>
+    <article class="card"><span class="n">Прежний способ</span><p>Дольше всех не покупал. Верхние 300 среди клиентов с почтой.</p></article>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Пример</span>«Письма» · требования</p>
+  <h1>Договор на одну страницу</h1>
+  <div class="grid g2">
+    <article class="card"><h2>Работа</h2><p>Файл к 9:00. Не больше 300. Без пустой почты. Колонка «почему» на человеческом уровне.</p></article>
+    <article class="card"><h2>Качество</h2><p>На отложенном месяце пойманных уходов больше, чем 90 у простого правила. Долю совпадений по всем клиентам не используем.</p></article>
+    <article class="card"><h2>Ограничение</h2><p>Лишнее письмо дёшево. Пропуск постоянного клиента дороже. Объяснение без формулы. Срок выпуска назван календарём, не «когда доучим».</p></article>
+    <article class="card"><h2>Остановка</h2><p>Нет устойчивого превышения 90 — в понедельник уходит простое правило.</p></article>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Пример</span>«Письма» · данные</p>
+  <h1>Что успевает сделать уже пройденное</h1>
+  <ul class="facts">
+    <li><b>12&nbsp;000</b><span>клиентов с заказом</span></li>
+    <li><b>6%</b><span>без почты, около 720 человек</span></li>
+    <li><b>18%</b><span>не возвращаются за месяц</span></li>
+    <li><b>новички</b><span>с одним заказом уходят чаще</span></li>
+  </ul>
+  <p class="aside">SQL достаёт. Pandas собирает одну строку клиента и вынимает пустую почту из кандидатов. NumPy считает давность и чек. График подтверждает 18% и новичков. В признаки не кладут будущий заказ и будущую жалобу.</p>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Пример</span>«Письма» · опыт</p>
+  <h1>Одна гипотеза и её суд</h1>
+  <div class="grid g2">
+    <article class="card"><h2>Гипотеза</h2><p>Если рядом с давностью учесть падение среднего чека, среди 300 окажется больше тех, кто не вернулся.</p></article>
+    <article class="card"><h2>Что не трогаем</h2><p>Простое правило, определение цели, отложенный месяц, потолок 300.</p></article>
+    <article class="card good"><h2>Если вышло больше 90</h2><p>Гипотезу оставляют кандидатом на выпуск. Один удачный месяц ещё не отменяет наблюдения.</p></article>
+    <article class="card bad"><h2>Если 90 или меньше</h2><p>В журнале минус. В понедельник по-прежнему «дольше всех не покупал».</p></article>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Пример</span>«Письма» · внедрение</p>
+  <h1>Первый понедельник</h1>
+  <div class="grid g2">
+    <article class="card"><h2>Отдают</h2><p>Файл из зафиксированной версии. Владелец — маркетолог. Рядом лежит простой список на случай отката.</p></article>
+    <article class="card"><h2>Не отдают</h2><p>Если заказы не доехали, файл пустой, пустой почты стало гораздо больше 6%, маркетолог отменил рассылку.</p></article>
+    <article class="card"><h2>Через месяц смотрят</h2><p>Те же срезы, что в исследовании, и попадание списка. Уехало — возврат на нужный шаг, не «доучить втихую».</p></article>
+    <article class="card"><h2>Чего здесь нет специально</h2><p>Сервиса, очереди, нейросети. Это следующие курсовые глубины, не условие понять контракт.</p></article>
+  </div>
+</section>
+
+<section class="slide tight">
+  <p class="kicker"><span class="pill">Схема</span>«Письма» целиком</p>
+  <h1>Полка, уже с решением</h1>
+  <div class="steps">
+    <article class="step"><em>1</em><strong>Кому написать</strong><span>Не больше 300, горизонт 30 дней.</span></article>
+    <article class="step"><em>2</em><strong>Лучше, чем 90</strong><span>Договор записан до опыта.</span></article>
+    <article class="step"><em>3</em><strong>Факты до утра</strong><span>Пустую почту убрали. Утечки нет.</span></article>
+    <article class="step"><em>4</em><strong>18% и новички</strong><span>Вывод словами, не альбом графиков.</span></article>
+  </div>
+  <div class="steps back" style="margin-top:12px">
+    <article class="step"><em>5</em><strong>Падение чека</strong><span>Одна гипотеза. Журнал. Git.</span></article>
+    <article class="step"><em>6</em><strong>Суд месяца</strong><span>Больше 90 — кандидат. Иначе минус.</span></article>
+    <article class="step"><em>7</em><strong>Файл в 9:00</strong><span>Владелец и откат на простое правило.</span></article>
+    <article class="step"><em>8</em><strong>Те же срезы</strong><span>Опоздание, почта, попадание списка.</span></article>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Схема</span>Дальше по курсу</p>
+  <h1>Куда ляжет углубление</h1>
+  <div class="grid g3">
+    <article class="card"><h2>Правило из примеров</h2><p>Как устроены модели, что они предполагают, как их учат. Шаг эксперимента получит внутренность.</p></article>
+    <article class="card"><h2>Честная оценка</h2><p>Метрики, разрезы по группам, резка по времени, устойчивость. Договор «лучше 90» научатся считать строго.</p></article>
+    <article class="card"><h2>Признаки и текст</h2><p>Как собирать столбцы, как работать с текстом и изображениями, где там утечка.</p></article>
+    <article class="card"><h2>Выпуск</h2><p>Повторяемый запуск, наблюдение, откат уже как инженерная система, не как контракт на салфетке.</p></article>
+    <article class="card"><h2>Что не переедет</h2><p>Порядок: действие, договор, данные, опыт, суд, владелец. Его не заменит ни одна модель.</p></article>
+    <article class="card"><h2>Ваша опора сейчас</h2><p>Python, SQL, NumPy, Pandas, графики, Git и терминал. Они остаются на тех же шагах.</p></article>
+  </div>
+</section>
+
+<section class="slide tight">
+  <p class="kicker"><span class="pill">Тезис</span>На вынос</p>
+  <h1>Десять фраз</h1>
+  <ol class="big two">
+    <li><span>1</span>Сначала действие, которое изменится.</li>
+    <li><span>2</span>Цель записана так, что её можно проверить по прошлым данным.</li>
+    <li><span>3</span>Договор о «лучше» фиксируют до модели.</li>
+    <li><span>4</span>В признаках только то, что уже есть в момент решения.</li>
+    <li><span>5</span>Историю для суда откладывают заранее.</li>
+    <li><span>6</span>Сначала правило, которое пишется руками.</li>
+    <li><span>7</span>За раз одна записанная гипотеза.</li>
+    <li><span>8</span>Лучше — значит лучше этого правила по цене ошибки.</li>
+    <li><span>9</span>Минус в журнале тоже закрывает шаг.</li>
+    <li><span>10</span>Внедрение — это владелец, расписание и откат.</li>
+  </ol>
+</section>
+
+<section class="slide">
+  <p class="kicker"><span class="pill">Тезис</span>С собой</p>
+  <h1>Три вопроса к любому следующему проекту</h1>
+  <ol class="big">
+    <li><span>1</span>Какое чужое действие изменится в названный день?</li>
+    <li><span>2</span>Какое простое правило новый способ обязан обогнать, и на каком отложенном куске?</li>
+    <li><span>3</span>Кто заберёт результат и по какому признаку поймёт, что данные уехали?</li>
+  </ol>
+</section>
+
+<section class="slide dark">
+  <p class="kicker">Конец вводного блока</p>
+  <h1>Вопросы</h1>
+  <p class="lead">Дальше по курсу те же восемь шагов получат устройство. Порядок, который собрали, остаётся.</p>
+  <p class="aside">Действие. Договор. Данные момента решения. Простое правило. Одна гипотеза. Владелец.</p>
+</section>
+
+</div>
+<div id="barwrap"><div id="bar"></div><div id="mid"></div></div>
+<div id="num"></div>
+<div id="hint">← → листать · O сетка · F экран · T таймер</div>
+<div id="timer" hidden>00:00</div>
+<div id="overview"></div>
+<script>
+const deck = document.getElementById('deck');
+const slides = [...deck.children].filter(el => el.classList.contains('slide'));
+const overview = document.getElementById('overview');
+const numEl = document.getElementById('num');
+const barEl = document.getElementById('bar');
+const timerEl = document.getElementById('timer');
+let i = 0;
+let timerOn = false, t0 = 0, acc = 0, timerHandle = 0;
+
+function fit() {
+  const s = Math.min(innerWidth / 1600, innerHeight / 900);
+  deck.style.transform = 'scale(' + s + ')';
+  deck.style.left = ((innerWidth - 1600 * s) / 2) + 'px';
+  deck.style.top = ((innerHeight - 900 * s) / 2) + 'px';
+}
+
+function show(n) {
+  i = Math.max(0, Math.min(slides.length - 1, n));
+  slides.forEach((s, k) => s.classList.toggle('on', k === i));
+  document.body.classList.toggle('darkslide', slides[i].classList.contains('dark'));
+  numEl.textContent = (i + 1) + ' / ' + slides.length;
+  barEl.style.width = ((i + 1) / slides.length * 100) + '%';
+  [...overview.children].forEach((b, k) => b.classList.toggle('here', k === i));
+  if (overview.classList.contains('open') && overview.children[i]) {
+    overview.children[i].scrollIntoView({ block: 'nearest' });
+  }
+  history.replaceState(null, '', '#' + (i + 1));
+}
+
+function tick() {
+  const ms = acc + (Date.now() - t0);
+  const s = Math.floor(ms / 1000);
+  timerEl.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  timerHandle = setTimeout(tick, 250);
+}
+
+slides.forEach((s, k) => {
+  const b = document.createElement('button');
+  const h = s.querySelector('h1');
+  const kick = s.querySelector('.kicker');
+  const small = document.createElement('small');
+  const strong = document.createElement('b');
+  const em = document.createElement('em');
+  small.textContent = String(k + 1).padStart(2, '0');
+  strong.textContent = h ? h.textContent.replace(/\s+/g, ' ').trim() : '';
+  em.textContent = kick ? kick.textContent.replace(/\s+/g, ' ').trim() : '';
+  b.append(small, strong, em);
+  b.addEventListener('click', () => { show(k); overview.classList.remove('open'); });
+  overview.appendChild(b);
+});
+
+addEventListener('keydown', (e) => {
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  const k = e.key;
+  if (k === 'ArrowRight' || k === 'PageDown' || k === ' ') { e.preventDefault(); show(i + 1); }
+  else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'Backspace') { e.preventDefault(); show(i - 1); }
+  else if (k === 'Home') { e.preventDefault(); show(0); }
+  else if (k === 'End') { e.preventDefault(); show(slides.length - 1); }
+  else if (k === 'o' || k === 'O') overview.classList.toggle('open');
+  else if (k === 'Escape') overview.classList.remove('open');
+  else if (k === 'f' || k === 'F') {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+    else document.exitFullscreen();
+  } else if (k === 't' || k === 'T') {
+    if (e.shiftKey) { acc = 0; t0 = Date.now(); timerEl.textContent = '00:00'; return; }
+    timerOn = !timerOn;
+    timerEl.hidden = !timerOn;
+    if (timerOn) { t0 = Date.now(); tick(); }
+    else { acc += Date.now() - t0; clearTimeout(timerHandle); }
+  }
+});
+
+deck.addEventListener('click', (e) => {
+  if (e.target.closest('a, button')) return;
+  const x = e.clientX / innerWidth;
+  if (x < 0.16) show(i - 1);
+  else if (x > 0.84) show(i + 1);
+});
+
+addEventListener('resize', fit);
+fit();
+show((parseInt(location.hash.slice(1), 10) || 1) - 1);
+</script>
+</body>
+</html>
